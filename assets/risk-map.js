@@ -1,15 +1,17 @@
 /* National Park & Wilderness Missing-Persons Risk Checker.
-   Runs entirely in the browser. The optional location lookup is computed here and never sent anywhere. */
+   Runs entirely in the browser. The optional location lookup is computed here and never sent anywhere.
+   Zero tracking scripts or third-party requests. */
 (function () {
   'use strict';
 
   var root = document.getElementById('risk-map-app');
   if (!root) return;
 
-  var DATA_URL = '/assets/risk-zones-public.json';
+  var DATA_URL = '/assets/risk-zones-public.json?v=20261129';
   var SITE = 'https://dontgomissing.com';
   var params = new URLSearchParams(window.location.search);
   var EMBED = params.get('embed') === '1';
+  var COMPACT = params.get('compact') === '1';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var TIER = {
     'High-Cluster Zone': { cls: 'tier-high', color: '#ff6b4a' },
@@ -17,8 +19,43 @@
     'Recorded Case Zone': { cls: 'tier-low', color: '#4cc38a' }
   };
   var SYNONYMS = { smokies: 'smoky', smokey: 'smoky', nps: 'national park', np: 'national park', nf: 'national forest' };
+  var STATE_NAMES = {
+    AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+    CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
+    HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+    KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+    MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
+    MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+    NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+    OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+    SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+    VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+    VI: 'U.S. Virgin Islands'
+  };
+
+  if (COMPACT && !/\bis-compact\b/.test(document.documentElement.className)) {
+    document.documentElement.className += ' is-compact';
+  }
+
+  function parseStateParam(raw) {
+    if (!raw) return [];
+    var seen = {};
+    var out = [];
+    String(raw).split(',').forEach(function (part) {
+      var code = part.trim().toUpperCase();
+      if (/^[A-Z]{2}$/.test(code) && !seen[code]) {
+        seen[code] = true;
+        out.push(code);
+      }
+    });
+    return out;
+  }
+
+  var requestedStates = parseStateParam(params.get('state'));
+  var activeStates = [];
 
   var els = {
+    title: document.querySelector('.rm-hero h1'),
     search: document.getElementById('rm-search'),
     locate: document.getElementById('rm-locate'),
     status: document.getElementById('rm-status'),
@@ -29,11 +66,14 @@
     statZones: document.getElementById('rm-stat-zones'),
     statCases: document.getElementById('rm-stat-cases'),
     statRegions: document.getElementById('rm-stat-regions'),
+    embedState: document.getElementById('rm-embed-state'),
+    embedCompact: document.getElementById('rm-embed-compact'),
     embedCode: document.getElementById('rm-embed-code'),
     embedCopy: document.getElementById('rm-embed-copy'),
     embedStatus: document.getElementById('rm-embed-status')
   };
 
+  var allZones = [];
   var zones = [];
   var terrainBriefs = {};
   var bySlug = {};
@@ -62,7 +102,7 @@
 
   function normalize(s) {
     var out = String(s || '').toLowerCase();
-    if (out.normalize) out = out.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (out.normalize) out = out.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     out = out.replace(/&/g, ' and ').replace(/\bmt\.?\s/g, 'mount ').replace(/[^a-z0-9]+/g, ' ').trim();
     Object.keys(SYNONYMS).forEach(function (key) {
       out = out.replace(new RegExp('\\b' + key + '\\b', 'g'), SYNONYMS[key]);
@@ -102,6 +142,21 @@
     return a;
   }
 
+  function downloadSrc() {
+    var stateTag = activeStates.join('_');
+    if (EMBED && stateTag) return ('embed_state_' + stateTag).slice(0, 40);
+    if (EMBED) return 'tool_risk_map_embed';
+    if (stateTag) return ('tool_risk_map_state_' + stateTag).slice(0, 40);
+    return 'tool_risk_map';
+  }
+
+  function stateLabel(codes) {
+    var names = codes.map(function (c) { return STATE_NAMES[c] || c; });
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return names[0] + ' & ' + names[1];
+    return names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
+  }
+
   function setStatus(message, warn) {
     els.status.textContent = message || '';
     els.status.classList.toggle('warn', Boolean(warn));
@@ -125,12 +180,13 @@
 
   function search(raw) {
     var query = normalize(raw);
-    if (!query) return zones.slice(0, 8);
+    var limit = COMPACT ? 6 : 8;
+    if (!query) return zones.slice(0, limit);
     return zones
       .map(function (z) { return { z: z, s: scoreZone(z, query) }; })
       .filter(function (r) { return r.s > 0; })
       .sort(function (a, b) { return (b.s - a.s) || (b.z.riskCount - a.z.riskCount) || a.z.name.localeCompare(b.z.name); })
-      .slice(0, 12)
+      .slice(0, COMPACT ? 8 : 12)
       .map(function (r) { return r.z; });
   }
 
@@ -192,15 +248,17 @@
     card.appendChild(el('h3', null, 'Why solo visitors lose contact here'));
     card.appendChild(el('p', null, zone.brief || terrainBriefs[zone.terrain] || ''));
 
-    card.appendChild(el('h3', null, 'Before you go'));
-    var list = el('ul', { className: 'check-list rm-checks' });
-    [
-      'Leave a trip plan with your route, return time and a deadline to call for help.',
-      'Set a turnaround time and keep it, even if the summit or lake is close.',
-      'Download offline maps. Phone GPS works with no cell service; texts and calls do not.',
-      'In remote areas, carry a satellite messenger or personal locator beacon.'
-    ].forEach(function (t) { list.appendChild(el('li', null, t)); });
-    card.appendChild(list);
+    if (!COMPACT) {
+      card.appendChild(el('h3', null, 'Before you go'));
+      var list = el('ul', { className: 'check-list rm-checks' });
+      [
+        'Leave a trip plan with your route, return time and a deadline to call for help.',
+        'Set a turnaround time and keep it, even if the summit or lake is close.',
+        'Download offline maps. Phone GPS works with no cell service; texts and calls do not.',
+        'In remote areas, carry a satellite messenger or personal locator beacon.'
+      ].forEach(function (t) { list.appendChild(el('li', null, t)); });
+      card.appendChild(list);
+    }
 
     var actions = el('div', { className: 'rm-actions' });
     var plan = linkTarget(el('a', {
@@ -209,21 +267,23 @@
     }, 'Build a Free Trip Plan for ' + zone.name + ' →'));
     var app = linkTarget(el('a', {
       className: 'button button-green',
-      href: siteUrl('/download/?src=' + (EMBED ? 'tool_risk_map_embed' : 'tool_risk_map'))
+      href: siteUrl('/download/?src=' + encodeURIComponent(downloadSrc()))
     }, 'Get Offline GPS Trail + Overdue Alarms (Free App Trial) →'));
     actions.appendChild(plan);
     actions.appendChild(app);
     card.appendChild(actions);
 
-    var share = el('button', { type: 'button', className: 'button button-secondary button-small rm-share' }, 'Copy link to this brief');
-    share.addEventListener('click', function () {
-      var url = SITE + '/tools/risk-map/?park=' + encodeURIComponent(zone.slug);
-      copyText(url, function (ok) {
-        share.textContent = ok ? 'Link copied' : 'Copy failed';
-        window.setTimeout(function () { share.textContent = 'Copy link to this brief'; }, 2500);
+    if (!COMPACT) {
+      var share = el('button', { type: 'button', className: 'button button-secondary button-small rm-share' }, 'Copy link to this brief');
+      share.addEventListener('click', function () {
+        var url = SITE + '/tools/risk-map/?park=' + encodeURIComponent(zone.slug);
+        copyText(url, function (ok) {
+          share.textContent = ok ? 'Link copied' : 'Copy failed';
+          window.setTimeout(function () { share.textContent = 'Copy link to this brief'; }, 2500);
+        });
       });
-    });
-    card.appendChild(share);
+      card.appendChild(share);
+    }
 
     card.appendChild(el('p', { className: 'fine-print rm-brief-fine' },
       'Counts are compiled public-record missing-person reports for safety awareness, not official or live National Park Service dispatch totals. A higher count does not mean a place is unsafe to visit.'));
@@ -273,7 +333,7 @@
       var ranked = zones
         .map(function (z) { return { z: z, d: milesBetween(lat, lon, z.lat, z.lon) }; })
         .sort(function (a, b) { return a.d - b.d; })
-        .slice(0, 8);
+        .slice(0, COMPACT ? 6 : 8);
       els.search.value = '';
       renderResults(ranked.map(function (r) { return r.z; }), ranked.map(function (r) { return r.d; }));
       var nearest = ranked[0];
@@ -328,6 +388,7 @@
   function placeZone(z) {
     if (z.regionCodes.indexOf('AK') !== -1) return projInset(AK, z.lon, z.lat);
     if (z.regionCodes.indexOf('HI') !== -1) return projInset(HI, z.lon, z.lat);
+    if (z.isUS === false) return null;
     if (z.lon >= MAIN.lonMin && z.lon <= MAIN.lonMax && z.lat >= MAIN.latMin && z.lat <= MAIN.latMax) return projMain(z.lon, z.lat);
     return null;
   }
@@ -337,6 +398,7 @@
   }
 
   function buildMap() {
+    if (!els.map) return;
     var s = svg('svg', {
       viewBox: '0 0 ' + VIEW.w + ' ' + VIEW.h,
       role: 'group',
@@ -344,7 +406,9 @@
       preserveAspectRatio: 'xMidYMid meet'
     });
     var title = svg('title', { id: 'rm-map-title' });
-    title.textContent = 'Map of documented missing-person zones in U.S. parks and wilderness areas, sized and coloured by case count';
+    title.textContent = activeStates.length
+      ? 'Map of documented missing-person zones in ' + stateLabel(activeStates) + ', sized and coloured by case count'
+      : 'Map of documented missing-person zones in U.S. parks and wilderness areas, sized and coloured by case count';
     s.appendChild(title);
 
     var outline = US_OUTLINE.map(function (p, i) {
@@ -359,6 +423,21 @@
       label.textContent = i === 0 ? 'Alaska' : 'Hawaii';
       s.appendChild(label);
     });
+
+    var activeSlugs = {};
+    zones.forEach(function (z) { activeSlugs[z.slug] = true; });
+
+    if (activeStates.length) {
+      allZones.forEach(function (z) {
+        if (activeSlugs[z.slug]) return;
+        var xy = placeZone(z);
+        if (!xy) return;
+        s.appendChild(svg('circle', {
+          cx: xy[0].toFixed(1), cy: xy[1].toFixed(1), r: Math.max(2.5, radius(z.riskCount) * 0.7).toFixed(1),
+          fill: TIER[z.classification].color, class: 'rm-dot rm-dot-dim', 'aria-hidden': 'true'
+        }));
+      });
+    }
 
     var plotted = zones.slice().sort(function (a, b) { return a.riskCount - b.riskCount; });
     var outside = 0;
@@ -386,21 +465,28 @@
       var xy = placeZone(z);
       if (!xy) return;
       var label = svg('text', { x: (xy[0] + radius(z.riskCount) + 4).toFixed(1), y: (xy[1] + 4).toFixed(1), class: 'rm-label' });
-      label.textContent = z.name.replace(/ National Parks?$/, '');
+      label.textContent = z.name.replace(/ National Parks?$/, '').replace(/ & Mt\. Hood National Forest$/, '');
       s.appendChild(label);
     });
 
     els.map.textContent = '';
     els.map.appendChild(s);
     var note = document.getElementById('rm-map-note');
-    if (note && outside) {
-      note.textContent = plural(outside, 'zone') + ' outside the map frame (Canada, Australia and the U.S. Virgin Islands) are included in search and the list. Outline and positions are approximate.';
+    if (note) {
+      if (activeStates.length && outside === zones.length) {
+        note.textContent = stateLabel(activeStates) + ' sits outside the lower-48/AK/HI map frame; ' + (zones.length === 1 ? '1 documented zone is' : zones.length + ' documented zones are') + ' shown in search and the brief above.';
+      } else if (activeStates.length) {
+        note.textContent = 'Highlighting ' + plural(zones.length - outside, 'documented zone') + ' in ' + stateLabel(activeStates) + '. Outline and positions are approximate.';
+      } else if (outside) {
+        note.textContent = plural(outside, 'zone') + ' outside the U.S. map frame (Canada, Australia and the U.S. Virgin Islands) are included in search and the list. Outline and positions are approximate.';
+      }
     }
   }
 
   // ---------- leaderboard ----------
 
   function buildBoard() {
+    if (!els.board) return;
     els.board.textContent = '';
     zones.slice(0, 15).forEach(function (z, i) {
       var tr = el('tr');
@@ -443,8 +529,64 @@
     return ok;
   }
 
+  function encodeStateQuery(stateVal) {
+    return parseStateParam(stateVal).join(',');
+  }
+
+  function buildEmbedSnippet(stateVal, isCompact) {
+    var cleanState = encodeStateQuery(stateVal);
+    var qs = ['embed=1'];
+    if (cleanState) qs.push('state=' + cleanState);
+    if (isCompact) qs.push('compact=1');
+    var height = isCompact ? '680' : '980';
+    var titleText = cleanState
+      ? stateLabel(parseStateParam(cleanState)) + ' Missing Persons Risk Checker'
+      : 'National Park Missing Persons Risk Checker';
+    return '<iframe src="' + SITE + '/tools/risk-map/?' + qs.join('&') + '" title="' + titleText + '" width="100%" height="' + height + '" style="border:0;max-width:100%;border-radius:12px" loading="lazy"></iframe>\n' +
+      '<p style="font-size:13px">Powered by <a href="' + SITE + '/tools/risk-map/' + (cleanState ? '?state=' + cleanState : '') + '">Don\'t Go Missing</a>: free National Park missing-persons risk checker.</p>';
+  }
+
+  function updateEmbedCode() {
+    if (!els.embedCode) return;
+    var stateVal = els.embedState ? els.embedState.value : '';
+    var isCompact = els.embedCompact ? els.embedCompact.checked : false;
+    els.embedCode.value = buildEmbedSnippet(stateVal, isCompact);
+    if (els.embedStatus) els.embedStatus.textContent = '';
+  }
+
+  function populateEmbedStates() {
+    if (!els.embedState) return;
+    var counts = {};
+    allZones.forEach(function (z) {
+      if (z.isUS === false) return;
+      (z.regionCodes || []).forEach(function (c) {
+        if (!counts[c]) counts[c] = { cases: 0, zones: 0 };
+        counts[c].cases += z.riskCount;
+        counts[c].zones += 1;
+      });
+    });
+    var list = Object.keys(counts).sort(function (a, b) {
+      return (counts[b].cases - counts[a].cases) || (STATE_NAMES[a] || a).localeCompare(STATE_NAMES[b] || b);
+    });
+    list.forEach(function (code) {
+      var opt = el('option', { value: code }, (STATE_NAMES[code] || code) + ' (' + counts[code].cases + ' cases, ' + plural(counts[code].zones, 'zone') + ')');
+      els.embedState.appendChild(opt);
+    });
+    var smokies = el('option', { value: 'TN,NC' }, 'Tennessee & North Carolina (Smokies corridor)');
+    els.embedState.insertBefore(smokies, els.embedState.options[1] || null);
+    if (activeStates.length) {
+      var joined = activeStates.join(',');
+      if (els.embedState.querySelector('option[value="' + joined + '"]')) {
+        els.embedState.value = joined;
+      }
+    }
+    updateEmbedCode();
+  }
+
   function setupEmbed() {
     if (!els.embedCopy) return;
+    if (els.embedState) els.embedState.addEventListener('change', updateEmbedCode);
+    if (els.embedCompact) els.embedCompact.addEventListener('change', updateEmbedCode);
     els.embedCopy.addEventListener('click', function () {
       copyText(els.embedCode.value, function (ok) {
         els.embedStatus.textContent = ok
@@ -455,25 +597,73 @@
     });
   }
 
+  // ---------- state filter UI ----------
+
+  function applyStateFilter() {
+    if (!requestedStates.length) {
+      zones = allZones.slice();
+      return;
+    }
+    var matchedCodes = {};
+    var filtered = allZones.filter(function (z) {
+      var hit = false;
+      (z.regionCodes || []).forEach(function (c) {
+        if (requestedStates.indexOf(c) !== -1) {
+          matchedCodes[c] = true;
+          hit = true;
+        }
+      });
+      return hit;
+    });
+    if (!filtered.length) {
+      zones = allZones.slice();
+      setStatus('No documented zones found for state code "' + requestedStates.join(', ') + '". Showing all zones.', true);
+      return;
+    }
+    activeStates = requestedStates.filter(function (c) { return Boolean(matchedCodes[c]); });
+    zones = filtered;
+    var label = stateLabel(activeStates);
+    if (els.title) {
+      els.title.textContent = label + ' Missing-Persons Risk Checker';
+    }
+    var stats = document.querySelector('.rm-stats');
+    if (stats && !document.getElementById('rm-state-banner')) {
+      var banner = el('p', { id: 'rm-state-banner', className: 'rm-state-banner' });
+      banner.appendChild(document.createTextNode('Filtered to ' + label + '. '));
+      banner.appendChild(linkTarget(el('a', { href: siteUrl('/tools/risk-map/'), className: 'text-link' }, 'View all ' + allZones.length + ' documented zones →')));
+      stats.parentNode.insertBefore(banner, stats.nextSibling);
+    }
+  }
+
   // ---------- start ----------
 
   function init(doc) {
-    zones = doc.zones || [];
+    allZones = doc.zones || [];
     terrainBriefs = doc.terrainBriefs || {};
-    zones.forEach(function (z) {
+    allZones.forEach(function (z) {
       z._name = normalize(z.name);
       z._region = normalize(z.region);
       z._search = normalize([z.name].concat(z.aliases || [], [z.region, z.unit]).join(' '));
       bySlug[z.slug] = z;
+      (z.legacySlugs || []).forEach(function (oldSlug) {
+        if (!bySlug[oldSlug]) bySlug[oldSlug] = z;
+      });
     });
+
+    applyStateFilter();
+
     var regions = {};
     zones.forEach(function (z) { regions[z.region] = true; });
     els.statZones.textContent = String(zones.length);
     els.statCases.textContent = String(zones.reduce(function (s, z) { return s + z.riskCount; }, 0));
-    els.statRegions.textContent = String(Object.keys(regions).length);
+    els.statRegions.textContent = activeStates.length ? String(activeStates.length) : String(Object.keys(regions).length);
+    if (activeStates.length && els.statRegions.nextElementSibling) {
+      els.statRegions.nextElementSibling.textContent = activeStates.length === 1 ? 'state filter' : 'states filtered';
+    }
 
     buildMap();
     buildBoard();
+    populateEmbedStates();
 
     var q = params.get('q');
     if (q) els.search.value = q.slice(0, 80);

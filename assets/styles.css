@@ -1799,6 +1799,164 @@ textarea:focus {
   width: calc(100% - 1.5rem);
 }
 
+.rm-dot-dim {
+  fill-opacity: 0.14;
+  stroke: none;
+  pointer-events: none;
+}
+
+.rm-state-banner {
+  margin: 0.85rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text-soft);
+}
+
+.rm-embed-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.8rem 1rem;
+  align-items: end;
+  margin: 1rem 0;
+}
+
+.rm-embed-controls select {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg-raised);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.rm-embed-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.8rem;
+  color: var(--text-soft);
+  font-size: 0.93rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rm-embed-check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--amber);
+}
+
+@media (max-width: 640px) {
+  .rm-embed-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Compact embed mode (?embed=1&compact=1): fits cleanly inside 680px newsroom/blog iframes. */
+.is-compact .rm-map-section,
+.is-compact .rm-privacy {
+  display: none !important;
+}
+
+.is-compact .page-hero {
+  padding: 0.7rem 0 0.5rem;
+}
+
+.is-compact .page-hero .eyebrow {
+  margin-bottom: 0.35rem;
+}
+
+.is-compact .rm-stats {
+  margin-top: 0.5rem;
+  gap: 0.5rem;
+}
+
+.is-compact .rm-layout {
+  gap: 0.9rem;
+}
+
+.is-compact .tool-panel {
+  padding: 1rem;
+}
+
+.is-compact .rm-results {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.is-compact .rm-facts {
+  margin-top: 0.7rem;
+  padding: 0.65rem 0.8rem;
+}
+
+.is-compact .rm-facts .rm-big {
+  font-size: 1.9rem;
+}
+
+.is-compact .rm-actions {
+  margin-top: 0.9rem;
+  gap: 0.5rem;
+}
+
+.is-compact .rm-actions .button {
+  min-height: 2.6rem;
+  padding: 0.6rem 0.95rem;
+  font-size: 0.92rem;
+}
+
+.is-compact .rm-brief h3 {
+  margin: 0.8rem 0 0.35rem;
+}
+
+.is-compact .rm-brief-fine {
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+}
+
+.report-bar-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.2rem 0 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.report-bar-item {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.report-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.94rem;
+  color: var(--text-soft);
+}
+
+.report-bar-head b {
+  color: var(--text);
+}
+
+.report-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.report-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber), #ff8a6e);
+}
+
+.report-bar-fill.is-green {
+  background: linear-gradient(90deg, var(--green), #8be3b6);
+}
+
 /* ---------- Device-aware content (data-os is set in the page head) ---------- */
 
 html:not([data-os="ios"]) .only-ios,

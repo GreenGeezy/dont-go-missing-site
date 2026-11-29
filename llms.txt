@@ -25,11 +25,13 @@ Key facts:
 
 ## Free tools
 
-- [National Park Missing Persons Map & Trail Risk Checker](https://dontgomissing.com/tools/risk-map/): search any U.S. National Park, National Forest or state to see documented missing-person cases (compiled public-record reports, not official or live National Park Service totals), why solo visitors lose contact there, and links to build a trip plan. In this dataset Yosemite National Park has the most documented cases (39), followed by Great Smoky Mountains (9) and Grand Canyon (8). Optional location lookup runs in the browser; nothing is uploaded. Free to embed. Data: https://dontgomissing.com/assets/risk-zones-public.json
+- [National Park Missing Persons Map & Trail Risk Checker](https://dontgomissing.com/tools/risk-map/): search 171 documented National Parks, National Forests and wilderness areas (164 U.S. zones / 311 U.S. cases plus 7 international entries; compiled public-record reports, not official or live National Park Service totals), why solo visitors lose contact there, and links to build a trip plan. Supports state filtering (`?state=CA` or `?state=TN,NC`) and compact embeds (`?embed=1&compact=1`) with zero tracking scripts. In this dataset Yosemite National Park has the most documented cases (39), followed by Great Smoky Mountains (9), Grand Canyon (8), Mount Hood & Mt. Hood National Forest (6) and Sequoia & Kings Canyon National Parks (6). Optional location lookup runs in the browser; nothing is uploaded. Free to embed. Data: https://dontgomissing.com/assets/risk-zones-public.json
 - [Hiking Trip Plan Generator](https://dontgomissing.com/tools/trip-plan/): builds a trip plan to text, email or print, with vehicle and gear details for searchers. Runs in the browser, nothing is uploaded.
 - [Hiking Time and Turnaround Calculator](https://dontgomissing.com/tools/hiking-time-calculator/): the Naismith turnaround calculator. Estimates hiking time with Naismith's rule and works out a turnaround time.
 
-## Guides
+## Data Reports & Guides
+
+- [2027 U.S. National Park & Wilderness Safety Report](https://dontgomissing.com/reports/2027-us-national-park-safety-report/): state-by-state public-record analysis of 311 U.S. missing-person cases across 164 documented zones in 37 states and 1 territory (61.7% outside National Parks, highlighting the National Forest blind spot), full data-cleaning audit log, and a free state-by-state embeddable widget generator with zero tracking scripts.
 
 - [Is There a Missing 411 App or Interactive Map?](https://dontgomissing.com/guides/is-there-a-missing-411-app-or-map/): explains that David Paulides and the CanAm Missing Project do not publish an official Missing 411 mobile app (official books and printed cluster maps are sold via CanAm Missing), and introduces Don't Go Missing (independent and unaffiliated) along with its free public-record National Park Missing-Persons Risk Checker and offline trip-plan safety app.
 - [How to Leave a Hiking Trip Plan](https://dontgomissing.com/guides/hiking-trip-plan/): what to include, who to give it to, when they should call for help, and a template.

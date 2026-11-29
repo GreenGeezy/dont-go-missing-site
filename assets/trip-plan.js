@@ -170,7 +170,7 @@
     lines.push('');
     lines.push("I'll message you as soon as I'm out.");
     lines.push('');
-    lines.push('Made with the free trip plan tool: https://dontgomissing.com/tools/trip-plan/');
+    lines.push("Sent via Don't Go Missing (free trip plan & offline overdue alarms): https://dontgomissing.com/download/?src=sms_web_plan");
     return lines.join('\n');
   }
 

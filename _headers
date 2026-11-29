@@ -28,6 +28,9 @@
 /guides/*
   X-Frame-Options: SAMEORIGIN
 
+/reports/*
+  X-Frame-Options: SAMEORIGIN
+
 /tools/
   X-Frame-Options: SAMEORIGIN
 

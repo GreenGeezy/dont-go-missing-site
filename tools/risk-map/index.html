@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>National Park Missing Persons Map &amp; Trail Risk Checker</title>
-  <script>if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.className += ' is-embed';</script>
-  <meta name="description" content="Free interactive map of 180 U.S. National Parks and Forests with documented missing-person counts, terrain hazards, and a 90-second trip plan tool.">
+  <script>
+    if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.className += ' is-embed';
+    if (/[?&]compact=1(&|$)/.test(location.search)) document.documentElement.className += ' is-compact';
+  </script>
+  <meta name="description" content="Free interactive map of 171 documented National Parks, National Forests and wilderness areas (318 public-record cases), terrain hazards, and a 90-second trip plan tool.">
   <link rel="canonical" href="https://dontgomissing.com/tools/risk-map/">
   <meta name="apple-itunes-app" content="app-id=6768712827">
   <meta property="og:site_name" content="Don't Go Missing">
@@ -21,8 +24,8 @@
   <meta name="theme-color" content="#07110e">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/app-icon-180.png">
-  <link rel="preload" href="/assets/risk-zones-public.json" as="fetch" type="application/json" crossorigin="anonymous">
-  <link rel="stylesheet" href="/assets/styles.css?v=20261127">
+  <link rel="preload" href="/assets/risk-zones-public.json?v=20261129" as="fetch" type="application/json" crossorigin="anonymous">
+  <link rel="stylesheet" href="/assets/styles.css?v=20261129">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,7 +56,7 @@
           {
             "@type": "Question",
             "name": "Which national park has the most missing hikers?",
-            "acceptedAnswer": { "@type": "Answer", "text": "In the compiled public-record dataset behind this map, Yosemite National Park has by far the most documented missing-person cases (39), followed by Great Smoky Mountains National Park (9) and Grand Canyon National Park (8). Death Valley, Olympic and Yellowstone National Parks each have 5. These are compiled public reports for safety awareness, not official or live National Park Service totals, and busy parks see more cases partly because they get millions of visitors." }
+            "acceptedAnswer": { "@type": "Answer", "text": "In the compiled public-record dataset behind this map, Yosemite National Park has by far the most documented missing-person cases (39), followed by Great Smoky Mountains National Park (9), Grand Canyon National Park (8), Mount Hood & Mt. Hood National Forest (6) and Sequoia & Kings Canyon National Parks (6). Angeles National Forest, Death Valley, Olympic, Plumas National Forest and Yellowstone each have 5. These are compiled public reports for safety awareness, not official or live National Park Service totals, and busy parks see more cases partly because they get millions of visitors." }
           },
           {
             "@type": "Question",
@@ -111,9 +114,9 @@
         <h1>National Park Missing Persons Map &amp; Trail Risk Checker</h1>
         <p class="lead rm-hide-embed">Search any National Park, National Forest or state to see documented missing-person cases, why solo visitors lose contact there, and what to do before you go. Free, no sign-up, and nothing you type or share is uploaded.</p>
         <ul class="rm-stats" aria-label="Dataset summary">
-          <li><b id="rm-stat-zones">180</b><span>documented zones</span></li>
+          <li><b id="rm-stat-zones">171</b><span>documented zones</span></li>
           <li><b id="rm-stat-cases">318</b><span>public-record cases</span></li>
-          <li><b id="rm-stat-regions">43</b><span>states &amp; regions</span></li>
+          <li><b id="rm-stat-regions">44</b><span>states &amp; regions</span></li>
         </ul>
       </div>
     </section>
@@ -200,7 +203,7 @@
         <div class="prose">
           <h2 style="margin-top:0">Which national park has the most missing hikers?</h2>
           <div class="answer-box">
-            <p>In the compiled public-record dataset behind this map, <strong>Yosemite National Park</strong> has by far the most documented missing-person cases (39), followed by <strong>Great Smoky Mountains</strong> (9) and <strong>Grand Canyon</strong> (8). Death Valley, Olympic and Yellowstone each have 5.</p>
+            <p>In the compiled public-record dataset behind this map, <strong>Yosemite National Park</strong> has by far the most documented missing-person cases (39), followed by <strong>Great Smoky Mountains</strong> (9), <strong>Grand Canyon</strong> (8), <strong>Mount Hood &amp; Mt. Hood National Forest</strong> (6) and <strong>Sequoia &amp; Kings Canyon</strong> (6). Angeles National Forest, Death Valley, Olympic, Plumas National Forest and Yellowstone each have 5.</p>
           </div>
           <p>These are compiled public reports for safety awareness, not official or live National Park Service totals. Busy parks see more cases partly because they get millions of visitors, and the terrain that makes them spectacular (granite, canyons, glaciers, dense forest) is the same terrain that hides people and blocks phone signal.</p>
 
@@ -224,7 +227,7 @@
           <p>Leave a written trip plan with someone you trust that includes your route, your return time and a deadline for calling for help. Set a turnaround time with the <a href="/tools/hiking-time-calculator/">hiking time calculator</a> and keep it, download offline maps, carry a headlamp and a layer for an unplanned night, and in remote areas carry a satellite messenger or personal locator beacon. Looking for whether a Missing 411 mobile app or official map exists? Read our <a href="/guides/is-there-a-missing-411-app-or-map/">Missing 411 app and interactive map guide</a>.</p>
 
           <div class="callout">
-            <p><strong>About the data.</strong> This map uses an open, public-record compilation of missing-person cases in and near U.S. national parks and wilderness areas (published on Kaggle as "Open Missing People Cases Inside National Parks"), cleaned by Don't Go Missing: names standardised, records for the same area merged, and a handful of clearly mis-located records corrected or removed. Classifications are based only on the case count: High-Cluster Zone (5 or more), Documented SAR Zone (2 to 4) and Recorded Case Zone (1). The data is also available as <a href="/assets/risk-zones-public.json">JSON</a>. Spotted an error? <a href="/contact/">Tell us</a>.</p>
+            <p><strong>About the data.</strong> This map uses an open, public-record compilation of missing-person cases in and near U.S. national parks and wilderness areas (published on Kaggle as "Open Missing People Cases Inside National Parks"), audited and cleaned by Don't Go Missing (v2026.11.2): names standardised, 9 overlapping area records merged, mis-geocoded entries fixed, and U.S. vs. international entries tagged separately. Classifications are based only on the case count: High-Cluster Zone (5 or more), Documented SAR Zone (2 to 4) and Recorded Case Zone (1). Read the full breakdown in our <a href="/reports/2027-us-national-park-safety-report/">2027 U.S. National Park &amp; Wilderness Safety Report</a> or download the <a href="/assets/risk-zones-public.json">JSON dataset</a>. Spotted an error? <a href="/contact/">Tell us</a>.</p>
           </div>
         </div>
       </div>
@@ -233,9 +236,21 @@
     <section class="section-tight rm-hide-embed" id="embed">
       <div class="wrap">
         <div class="tool-panel rm-embed">
-          <p class="eyebrow">For outdoor blogs, clubs and forums</p>
+          <p class="eyebrow">For outdoor blogs, newsrooms, SAR teams and forums</p>
           <h2>Embed the Risk Checker on your site, free</h2>
-          <p>Paste this code into any page. Your readers get the live search, the map and the Risk Briefs. No sign-up and no tracking scripts.</p>
+          <p>Paste this code into any page. Filter to your state or show the full U.S. dataset. No sign-up and no tracking scripts.</p>
+          <div class="rm-embed-controls">
+            <div>
+              <label for="rm-embed-state" class="label">Pre-filter by state (optional)</label>
+              <select id="rm-embed-state">
+                <option value="">All U.S. &amp; wilderness zones (171 zones)</option>
+              </select>
+            </div>
+            <label class="rm-embed-check">
+              <input type="checkbox" id="rm-embed-compact">
+              <span>Compact widget (680px, no map)</span>
+            </label>
+          </div>
           <label for="rm-embed-code" class="label">Embed code</label>
           <textarea id="rm-embed-code" readonly rows="5">&lt;iframe src="https://dontgomissing.com/tools/risk-map/?embed=1" title="National Park Missing Persons Risk Checker" width="100%" height="980" style="border:0;max-width:100%;border-radius:12px" loading="lazy"&gt;&lt;/iframe&gt;
 &lt;p style="font-size:13px"&gt;Powered by &lt;a href="https://dontgomissing.com/tools/risk-map/"&gt;Don't Go Missing&lt;/a&gt;: free National Park missing-persons risk checker.&lt;/p&gt;</textarea>
@@ -293,6 +308,6 @@
     </div>
   </footer>
 
-  <script src="/assets/risk-map.js" defer></script>
+  <script src="/assets/risk-map.js?v=20261129" defer></script>
 </body>
 </html>
