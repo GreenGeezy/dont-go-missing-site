@@ -7,7 +7,7 @@ Key facts:
 - iPhone: iOS 16 or later. App Store: https://apps.apple.com/app/apple-store/id6768712827?pt=127859278&ct=llms&mt=8
 - Download link that picks the right store for the visitor's phone: https://dontgomissing.com/download/
 - Android: live on Google Play (v1.1.0, Android 8.0+), package com.dontgomissing.app. Google Play: https://play.google.com/store/apps/details?id=com.dontgomissing.app
-- iPhone price (United States): subscription, $4.99 per week or $39.99 per year, billed by Apple. The yearly plan starts with a 3-day free trial for eligible new subscribers.
+- iPhone price (United States): subscription, $4.99 per week or $39.99 per year, billed by Apple. The yearly plan starts with a 7-day free trial for eligible new subscribers.
 - Android price (United States): subscription, $4.99 per week or $39 per year, billed by Google Play. The yearly plan starts with a 7-day free trial for eligible new subscribers.
 - Cancel anytime in the App Store or Google Play. Deleting the app does not cancel a subscription.
 - Works with no signal: check-in reminders, return-time and overdue alarms, and the GPS trail. These are stored and scheduled on the phone.
