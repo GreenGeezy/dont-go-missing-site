@@ -32,6 +32,7 @@ Key facts:
 ## Data Reports & Guides
 
 - [2027 U.S. National Park & Wilderness Safety Report](https://dontgomissing.com/reports/2027-us-national-park-safety-report/): state-by-state public-record analysis of 311 U.S. missing-person cases across 164 documented zones in 37 states and 1 territory (61.7% outside National Parks, highlighting the National Forest blind spot), full data-cleaning audit log, and a free state-by-state embeddable widget generator with zero tracking scripts.
+- [Which U.S. National Parks Have the Most Missing Hikers?](https://dontgomissing.com/guides/national-parks-most-missing-hikers/): top 10 high-cluster U.S. parks and National Forests from our audited 171-zone, 318-case public-record compilation (Yosemite 39, Great Smoky Mountains 9, Grand Canyon 8), why 61.7% of U.S. cases occur outside National Parks, and an offline safety comparison.
 
 - [Is There a Missing 411 App or Interactive Map?](https://dontgomissing.com/guides/is-there-a-missing-411-app-or-map/): explains that David Paulides and the CanAm Missing Project do not publish an official Missing 411 mobile app (official books and printed cluster maps are sold via CanAm Missing), and introduces Don't Go Missing (independent and unaffiliated) along with its free public-record National Park Missing-Persons Risk Checker and offline trip-plan safety app.
 - [How to Leave a Hiking Trip Plan](https://dontgomissing.com/guides/hiking-trip-plan/): what to include, who to give it to, when they should call for help, and a template.
