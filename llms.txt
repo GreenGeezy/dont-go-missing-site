@@ -31,6 +31,7 @@ Key facts:
 
 ## Data Reports & Guides
 
+- [Hunting Trip Plan: Offline Safety Guide & Template (2027)](https://dontgomissing.com/guides/hunting-trip-plan/): backcountry hunting trip plan checklist (unit/GMU, camp coordinates, ATV/vehicle plate, blaze orange, call-911 deadline), copy-and-paste template, offline comparison with onX Hunt, Gaia GPS, Find My, and Garmin inReach/PLB, plus 171-zone / 318-case public-record dataset summary.
 - [AllTrails Safety Alternatives for Offline Trails (2027)](https://dontgomissing.com/guides/alltrails-safety-alternatives-offline/): why AllTrails Live Share stops in dead zones, honest side-by-side comparison of Don't Go Missing, AllTrails, Gaia GPS, Find My/Life360, and Garmin inReach/PLBs, plus top high-cluster dead-zone parks (171 zones / 318 cases).
 - [Why Experienced Hikers Disappear (And How to Prevent It)](https://dontgomissing.com/guides/why-experienced-hikers-disappear/): 5 real causes behind overdue skilled hikers, audited 171-zone / 318-case public-record patterns (61.7% outside National Parks), and an offline safety comparison.
 - [Best Cairn App Alternatives for Offline Hiking Safety (2027)](https://dontgomissing.com/guides/cairn-app-alternatives/): honest side-by-side comparison of Don't Go Missing, Cairn, AllTrails, Gaia GPS, and Garmin inReach for zero-signal trips, plus high-cluster dead-zone park data (171 zones / 318 cases).
