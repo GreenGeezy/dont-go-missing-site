@@ -22,6 +22,7 @@ Key facts:
 ## Product
 
 - [Home](https://dontgomissing.com/): what the app does, how it works, what works offline, comparison with other safety options, pricing and FAQ.
+- [Book: Don't Go Missing: The National Parks Disappearance Map](https://dontgomissing.com/books/): 76-page 7x10 full-color field edition by Eli Duffy mapping 171 geocoded wilderness zones and 318 documented cases across 37 U.S. states, available on Amazon in Kindle ($9.99 / B0HWFV8T1N), Paperback ($19.99 / B0HWFVBHHR), and Premium Color Hardcover ($39.99 / B0HWFTG6NQ), plus free printable 90-second trailhead safety cards and CSV risk directory. Independent project; not affiliated with NPS, USFS, CanAm Missing Project, or Missing 411.
 
 ## Free tools
 
