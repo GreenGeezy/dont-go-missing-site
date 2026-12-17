@@ -32,8 +32,8 @@
     })();
   </script>
   <link rel="preload" href="/assets/hero-wilderness-background.webp" as="image" type="image/webp" fetchpriority="high">
-  <link rel="preload" href="/assets/media/dgm-promo-v3-poster.webp" as="image" type="image/webp">
-  <link rel="stylesheet" href="/assets/styles.css?v=20261217">
+  <link rel="preload" href="/assets/media/screens/risk.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="/assets/styles.css?v=20261217b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -220,30 +220,22 @@
         </div>
 
         <figure class="hero-media">
-          <div class="hero-demo-kicker"><span class="live-dot" aria-hidden="true"></span>Real App &middot; 30-Second Walkthrough</div>
-          <div class="video-frame" id="promo-frame">
-            <video id="promo-video" muted playsinline loop preload="none" poster="/assets/media/dgm-promo-v3-poster.webp" width="720" height="1280" aria-label="30-second demo of the real Don't Go Missing app: texting a trip plan to a trusted contact, the overdue alarm with no signal, the higher-risk area check and the 10-second SOS hold">
-              <source src="/assets/media/dgm-promo-v3-720x1280.mp4" type="video/mp4">
-              <track kind="captions" src="/assets/media/dgm-promo-v3.en.vtt" srclang="en" label="English">
-            </video>
-            <button class="video-play" type="button" hidden aria-label="Play the 30-second demo">
-              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>
-            </button>
-            <button class="video-sound" type="button" aria-pressed="false">
-              <svg class="icon-muted" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.2-2.2-1.1-1.1-2.2 2.2-2.2-2.2-1.1 1.1 2.2 2.2-2.2 2.2 1.1 1.1 2.2-2.2 2.2 2.2 1.1-1.1z"/></svg>
-              <svg class="icon-sound" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-              <span>Watch with sound</span>
-            </button>
-            <div class="video-progress" aria-hidden="true"><span></span></div>
+          <div class="hero-stage">
+            <div class="hero-float-pill"><span class="live-dot" aria-hidden="true"></span>Works in Airplane Mode</div>
+            <div class="hero-phone hero-phone-front">
+              <img src="/assets/media/screens/risk.webp" width="480" height="1012" alt="Don't Go Missing iPhone screen showing Yosemite National Park Higher-Risk Area with 39 documented historical cases and red trailhead pins" decoding="async">
+            </div>
+            <div class="hero-phone hero-phone-back">
+              <img src="/assets/media/screens/overdue.webp" width="480" height="993" alt="Don't Go Missing iPhone screen in airplane mode showing Journey Overdue alarm at 18 minutes 40 seconds with Check In and Running Late buttons" decoding="async">
+            </div>
           </div>
-          <div class="video-chapters" role="group" aria-label="Jump to a part of the demo">
-            <button type="button" data-start="0" data-end="12">The problem</button>
-            <button type="button" data-start="12" data-end="16">Text your plan</button>
-            <button type="button" data-start="16" data-end="20">Overdue alarm</button>
-            <button type="button" data-start="20" data-end="22">Risk check</button>
-            <button type="button" data-start="22" data-end="30">SOS + safe home</button>
-          </div>
-          <figcaption class="sr-only">The Don't Go Missing app in 30 seconds.</figcaption>
+          <button class="demo-trigger" id="open-demo-modal" type="button" aria-haspopup="dialog" aria-controls="demo-modal">
+            <span class="demo-trigger-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>
+            </span>
+            <span>Watch 30-second app walkthrough</span>
+          </button>
+          <figcaption class="sr-only">Real Don't Go Missing iPhone screens: the Yosemite 171-zone risk map and offline airplane-mode overdue alarm.</figcaption>
         </figure>
       </div>
     </section>
@@ -724,6 +716,33 @@ If you haven't heard from me by 7:30 PM, call me first. If you can't reach me, c
     <a class="button button-primary button-small" href="/download/?src=website_sticky">Try 7 days free</a>
   </div>
 
-  <script src="/assets/home.js?v=20261207" defer></script>
+  <div class="demo-modal" id="demo-modal" role="dialog" aria-modal="true" aria-label="Don't Go Missing 30-second app walkthrough" hidden>
+    <div class="demo-modal-box">
+      <button class="demo-modal-close" id="close-demo-modal" type="button" aria-label="Close video walkthrough">&times;</button>
+      <div class="video-frame" id="promo-frame">
+        <video id="promo-video" playsinline preload="none" poster="/assets/media/dgm-promo-v3-poster.webp" width="720" height="1280" aria-label="30-second demo of the real Don't Go Missing app">
+          <source src="/assets/media/dgm-promo-v3-720x1280.mp4" type="video/mp4">
+          <track kind="captions" src="/assets/media/dgm-promo-v3.en.vtt" srclang="en" label="English">
+        </video>
+        <button class="video-play" type="button" hidden aria-label="Play the 30-second demo">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>
+        </button>
+        <button class="video-sound" type="button" aria-pressed="true">
+          <svg class="icon-muted" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.6 3 2.2-2.2-1.1-1.1-2.2 2.2-2.2-2.2-1.1 1.1 2.2 2.2-2.2 2.2 1.1 1.1 2.2-2.2 2.2 2.2 1.1-1.1z"/></svg>
+          <svg class="icon-sound" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM13 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+          <span>Mute</span>
+        </button>
+        <div class="video-progress" aria-hidden="true"><span></span></div>
+      </div>
+      <div class="video-chapters" role="group" aria-label="Jump to a part of the demo">
+        <button type="button" data-start="12" data-end="16">Text your plan</button>
+        <button type="button" data-start="16" data-end="20">Overdue alarm</button>
+        <button type="button" data-start="20" data-end="22">Risk check</button>
+        <button type="button" data-start="22" data-end="30">SOS + safe home</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/home.js?v=20261217b" defer></script>
 </body>
 </html>

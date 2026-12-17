@@ -6,77 +6,88 @@
   var saveData = navigator.connection && navigator.connection.saveData;
   var os = document.documentElement.getAttribute("data-os") || "desktop";
 
-  /* ---------- Hero promo video ---------- */
+  /* ---------- 1-Click Hero Video Walkthrough Modal ---------- */
   var video = document.getElementById("promo-video");
   var frame = document.getElementById("promo-frame");
-  if (video && frame) {
+  var modal = document.getElementById("demo-modal");
+  var openModalBtn = document.getElementById("open-demo-modal");
+  var closeModalBtn = document.getElementById("close-demo-modal");
+
+  if (video && frame && modal && openModalBtn) {
     var soundBtn = frame.querySelector(".video-sound");
     var playBtn = frame.querySelector(".video-play");
     var bar = frame.querySelector(".video-progress span");
-    var chapters = Array.prototype.slice.call(document.querySelectorAll(".video-chapters button"));
-    var autoplay = !reduceMotion && !saveData;
-    var userPaused = false;
-    var visible = false;
+    var chapters = Array.prototype.slice.call(modal.querySelectorAll(".video-chapters button"));
+
+    function setSound(on) {
+      video.muted = !on;
+      soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      soundBtn.querySelector("span").textContent = on ? "Mute" : "Watch with sound";
+    }
 
     function tryPlay() {
       if (video.preload !== "auto") video.preload = "auto";
       var p = video.play();
       if (p && p.catch) {
         p.catch(function () {
-          playBtn.hidden = false;
+          setSound(false);
+          video.play().catch(function () { playBtn.hidden = false; });
         });
       }
     }
 
-    function setSound(on) {
-      video.muted = !on;
-      video.loop = !on;
-      soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
-      soundBtn.querySelector("span").textContent = on ? "Mute" : "Watch with sound";
+    function openDemo() {
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      video.currentTime = 0;
+      setSound(true);
+      playBtn.hidden = true;
+      tryPlay();
+      if (closeModalBtn) closeModalBtn.focus();
     }
 
-    if (!autoplay) playBtn.hidden = false;
+    function closeDemo() {
+      video.pause();
+      modal.hidden = true;
+      document.body.style.overflow = "";
+      openModalBtn.focus();
+    }
+
+    openModalBtn.addEventListener("click", openDemo);
+    if (closeModalBtn) closeModalBtn.addEventListener("click", closeDemo);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeDemo();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.hidden) closeDemo();
+    });
 
     playBtn.addEventListener("click", function () {
       playBtn.hidden = true;
-      userPaused = false;
       tryPlay();
     });
 
     soundBtn.addEventListener("click", function () {
-      var turningOn = video.muted;
-      setSound(turningOn);
-      if (turningOn) {
-        video.currentTime = 0;
-        playBtn.hidden = true;
-        userPaused = false;
-        tryPlay();
-      }
+      setSound(video.muted);
     });
 
     video.addEventListener("click", function () {
       if (video.paused) {
-        userPaused = false;
         playBtn.hidden = true;
         tryPlay();
       } else {
-        userPaused = true;
         video.pause();
         playBtn.hidden = false;
       }
     });
 
-    // With sound on, play once and then go back to a silent loop.
     video.addEventListener("ended", function () {
-      setSound(false);
-      video.currentTime = 0;
-      tryPlay();
+      playBtn.hidden = false;
     });
 
     chapters.forEach(function (btn) {
       btn.addEventListener("click", function () {
         video.currentTime = parseFloat(btn.getAttribute("data-start")) + 0.05;
-        userPaused = false;
         playBtn.hidden = true;
         tryPlay();
       });
@@ -101,26 +112,6 @@
       requestAnimationFrame(tick);
     });
     video.addEventListener("seeked", tick);
-
-    // Only play while the video is on screen; start loading after the page has loaded.
-    function start() {
-      if (!("IntersectionObserver" in window)) {
-        if (autoplay) tryPlay();
-        return;
-      }
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible && autoplay && !userPaused) tryPlay();
-        else if (!visible && !video.paused) video.pause();
-      }, { threshold: 0.35 }).observe(frame);
-    }
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start);
-
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) video.pause();
-      else if (visible && autoplay && !userPaused) tryPlay();
-    });
   }
 
   /* ---------- "How it works" showcase (tabs with real app screens) ---------- */
